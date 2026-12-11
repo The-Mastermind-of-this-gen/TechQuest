@@ -1,0 +1,17 @@
+{
+  "name": "smart-safe-simulator",
+  "version": "1.0.0",
+  "description": "Team 20 - 3D Smart Safe Simulator",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node server.js",
+    "dev": "npm run build && node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.9",
+    "tailwindcss": "^3.4.17"
+  }
+}

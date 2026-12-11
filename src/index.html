@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive 3D Smart Safe simulator by Team 20: PIN keypad, light sensor, tamper alarm and auto-relock.">
+  <meta name="theme-color" content="#171919">
+  <title>Team 20 — 3D Smart Safe Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&amp;family=Proza+Libre:wght@400;600&amp;family=Voltaire&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-studio-bg text-dark-on-surface antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div id="app-shell" class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between gap-gutter-md px-gutter-md py-gutter-md overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- COMPACT TOP BAR -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-8 h-8 bg-paper text-ink rounded font-label text-label-md border border-metal tabular-nums" data-design-text-token="label-md">20</span>
+        <div class="flex flex-col">
+          <span class="font-display text-headline-md text-dark-primary leading-none" data-design-text-token="headline-md">7mada bel ganzabel</span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">TEAM 20</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <span id="hero-state-pill" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-studio-surface text-dark-on-surface border border-studio-border rounded-full font-label text-label-sm uppercase">
+          <span id="hero-state-dot" class="inline-block w-2 h-2 rounded-full bg-paper"></span>
+          <span id="hero-state-text" data-design-text-token="label-sm">LOCKED</span>
+        </span>
+
+        <button id="audio-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle buzzer audio" aria-pressed="true" class="inline-flex items-center justify-center w-9 h-9 bg-studio-surface text-dark-primary border border-studio-border rounded-full transition-colors duration-interactive-tap hover:bg-dark-primary hover:text-dark-on-primary cursor-pointer">
+          <span id="audio-icon" class="material-symbols-outlined text-title-sm" aria-hidden="true">volume_up</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3D INTERACTIVE SAFE -->
+    <main class="flex flex-col gap-gutter-md">
+      <section id="vault-stage" aria-label="3D Smart Safe Simulation" class="safe-scene">
+        <!-- OUTER 3D SAFE BODY -->
+        <div class="safe-casing relative bg-studio-surface border-2 border-metal rounded-md p-gutter-md">
+
+          <!-- TOP HINGE / BEZEL ACCENT -->
+          <div class="flex items-center justify-between mb-gutter-sm">
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">7mada bel ganzabel</span>
+            <span id="siren-timer-badge" class="font-label text-label-sm text-dark-error uppercase tabular-nums hidden" data-design-text-token="label-sm">SIREN 5.0s</span>
+          </div>
+
+          <!-- VAULT CAVITY (VISIBLE WHEN 3D DOOR SWINGS OPEN) -->
+          <div class="relative rounded-md">
+            <div class="safe-cavity absolute inset-0 bg-studio-bg rounded-md border border-studio-border flex flex-col items-center justify-center p-gutter-md text-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-display-lg-mobile text-dark-primary" aria-hidden="true">lock_open</span>
+              <span class="font-display text-headline-md text-paper uppercase" data-design-text-token="headline-md">VAULT UNLOCKED</span>
+              <span id="auto-relock-timer" class="font-label text-label-sm text-dark-primary uppercase tabular-nums" data-design-text-token="label-sm">AUTO-CLOSE IN 5.0s</span>
+              <button id="relock-inside-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="mt-gutter-xs px-gutter-md py-gutter-xs bg-dark-primary text-dark-on-primary rounded-full font-label text-label-sm uppercase btn-3d-copper cursor-pointer">
+                <span data-design-text-token="label-sm">Close &amp; Lock</span>
+              </button>
+            </div>
+
+            <!-- 3D SWINGING SAFE DOOR -->
+            <div id="safe-door" class="safe-door relative bg-paper text-ink rounded-md border-2 border-ink p-gutter-md flex flex-col gap-gutter-md">
+
+              <!-- LOCKING BOLTS ON LEFT EDGE -->
+              <div id="bolt-top" class="absolute -left-2 top-8 w-2.5 h-6 bg-metal border border-ink rounded-sm transition-transform duration-scene-reveal" style="transform: translateX(0px);"></div>
+              <div id="bolt-bottom" class="absolute -left-2 bottom-8 w-2.5 h-6 bg-metal border border-ink rounded-sm transition-transform duration-scene-reveal" style="transform: translateX(0px);"></div>
+
+              <!-- DOOR TOP: RECESSED OLED + ROTARY SERVO HANDLE -->
+              <div class="grid grid-cols-12 gap-gutter-sm items-stretch">
+                <!-- SSD1306 OLED -->
+                <div class="col-span-8 bg-studio-bg text-dark-on-surface rounded p-gutter-sm border-2 border-ink flex flex-col justify-between gap-gutter-xs min-h-24">
+                  <div class="flex items-center justify-between border-b border-studio-border pb-gutter-xs">
+                    <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">OLED</span>
+                    <span id="oled-fails" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">0/3</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div id="oled-line-1" class="font-display text-headline-md text-paper leading-none" data-design-text-token="headline-md">LOCKED</div>
+                    <div id="oled-line-2" class="font-label text-label-md text-dark-primary tracking-widest tabular-nums" data-design-text-token="label-md">[ _ _ _ _ ]</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-gutter-xs border-t border-studio-border">
+                    <span id="oled-footer" class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">ENTER PIN</span>
+                    <span class="inline-block w-2 h-3 bg-dark-primary animate-cursor"></span>
+                  </div>
+                </div>
+
+                <!-- VAULT STATUS LED LIGHT -->
+                <div class="col-span-4 bg-board rounded p-gutter-xs border-2 border-ink flex flex-col items-center justify-between">
+                  <span class="font-label text-label-sm text-light-primary uppercase" data-design-text-token="label-sm">LED</span>
+                  <div class="w-12 h-12 rounded-full bg-studio-bg border-2 border-ink flex items-center justify-center">
+                    <div id="vault-led" class="w-8 h-8 rounded-full border border-ink led-light led-light-idle"></div>
+                  </div>
+                  <span id="servo-status-text" class="font-label text-label-sm text-ink uppercase" data-design-text-token="label-sm">LOCKED</span>
+                </div>
+              </div>
+
+              <!-- REALISTIC 3D TACTILE PUSHBUTTONS -->
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs pb-gutter-xs">
+                <button type="button" data-pin-btn="1" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="btn-3d bg-board hover:bg-dark-primary text-ink border-2 border-ink rounded-md py-gutter-md px-gutter-sm flex flex-col items-center justify-center gap-gutter-xs cursor-pointer">
+                  <span class="font-display text-display-lg-mobile leading-none" data-design-text-token="display-lg-mobile">1</span>
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">B1</span>
+                </button>
+
+                <button type="button" data-pin-btn="2" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="btn-3d bg-board hover:bg-dark-primary text-ink border-2 border-ink rounded-md py-gutter-md px-gutter-sm flex flex-col items-center justify-center gap-gutter-xs cursor-pointer">
+                  <span class="font-display text-display-lg-mobile leading-none" data-design-text-token="display-lg-mobile">2</span>
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">B2</span>
+                </button>
+
+                <button type="button" data-pin-btn="3" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="btn-3d bg-board hover:bg-dark-primary text-ink border-2 border-ink rounded-md py-gutter-md px-gutter-sm flex flex-col items-center justify-center gap-gutter-xs cursor-pointer">
+                  <span class="font-display text-display-lg-mobile leading-none" data-design-text-token="display-lg-mobile">3</span>
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">B3</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LDR LIGHT SENSOR SLIDER -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-studio-surface border border-studio-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-sm text-dark-primary" aria-hidden="true">wb_sunny</span>
+            <span class="font-label text-label-md text-dark-on-surface uppercase" data-design-text-token="label-md">LIGHT SENSOR</span>
+          </div>
+          <span id="ldr-latch-pill" class="px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums bg-paper text-ink" data-design-text-token="label-sm">WAIT (1400)</span>
+        </div>
+
+        <input id="ldr-slider" type="range" min="0" max="4095" value="1400" aria-label="Light Sensor Value" class="ldr-slider w-full">
+
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-dark-error" data-design-text-token="label-sm">&lt;10 FAULT</span>
+          <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">&gt;2500 PASS</span>
+        </div>
+      </section>
+
+      <!-- SHAKE & RESET CONTROLS -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <button id="shake-sensor-btn" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="btn-3d-copper bg-light-error text-light-on-error border border-ink rounded-md py-gutter-md px-gutter-sm flex items-center justify-center gap-gutter-xs font-label text-label-md uppercase cursor-pointer">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">vibration</span>
+          <span id="shake-btn-label" data-design-text-token="label-md">SHAKE / SHOCK</span>
+        </button>
+
+        <button id="reset-vault-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="btn-3d-copper bg-light-primary text-light-on-primary border border-ink rounded-md py-gutter-md px-gutter-sm flex items-center justify-center gap-gutter-xs font-label text-label-md uppercase cursor-pointer">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">ADMIN RESET</span>
+        </button>
+      </section>
+
+      <!-- STICKY NOTE PIN & LIGHT REMINDER -->
+      <aside aria-label="PIN Note" class="bg-paper text-ink border border-ink rounded-sm px-gutter-md py-gutter-sm -rotate-1 flex items-center justify-between gap-gutter-sm self-center w-full">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-sm text-light-primary" aria-hidden="true">sticky_note_2</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase" data-design-text-token="label-sm">NOTE</span>
+        </div>
+        <span class="font-label text-label-sm text-ink uppercase tabular-nums" data-design-text-token="label-sm">PIN: 1-2-3-1 • LIGHT &gt; 2500</span>
+      </aside>
+    </main>
+
+    <!-- COMPACT STATUS BAR -->
+    <footer class="flex items-center justify-between border-t border-studio-border pt-gutter-sm">
+      <button id="arm-motion-btn" type="button" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-dark-primary uppercase underline-offset-4 hover:underline cursor-pointer">
+        <span class="material-symbols-outlined text-title-sm" aria-hidden="true">sensors</span>
+        <span id="motion-status-text" data-design-text-token="label-sm">TAP TO ARM PHONE SHAKE</span>
+      </button>
+      <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">7MADA BEL GANZABEL</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var CORRECT_PIN = ['1', '2', '3', '1'];
+      var state = {
+        fsm: 'LOCKED',
+        pin: [],
+        fails: 0,
+        ldrRaw: 1400,
+        ldrEma: 1400,
+        ldrPass: false,
+        servoAngle: 0,
+        tamper: false,
+        soundOn: true,
+        motionEnabled: false
+      };
+
+      var audioCtx = null;
+      var sirenInterval = null;
+      var sirenTimeout = null;
+      var sirenCountdownInterval = null;
+      var sirenRemainingMs = 0;
+
+      var relockTimeout = null;
+      var relockCountdownInterval = null;
+      var relockRemainingMs = 0;
+
+      function stopAutoRelockTimer() {
+        if (relockTimeout) { clearTimeout(relockTimeout); relockTimeout = null; }
+        if (relockCountdownInterval) { clearInterval(relockCountdownInterval); relockCountdownInterval = null; }
+        relockRemainingMs = 0;
+      }
+
+      function startAutoRelockTimer() {
+        stopAutoRelockTimer();
+        relockRemainingMs = 5000;
+        var elRelock = document.getElementById('auto-relock-timer');
+        if (elRelock) elRelock.textContent = 'AUTO-CLOSE IN 5.0s';
+
+        relockCountdownInterval = setInterval(function () {
+          relockRemainingMs = Math.max(0, relockRemainingMs - 100);
+          if (elRelock) elRelock.textContent = 'AUTO-CLOSE IN ' + (relockRemainingMs / 1000).toFixed(1) + 's';
+        }, 100);
+
+        relockTimeout = setTimeout(function () {
+          stopAutoRelockTimer();
+          if (state.fsm === 'UNLOCKED') {
+            state.fsm = 'LOCKED';
+            state.pin = [];
+            playTone(2200, 35, 0);
+            render();
+          }
+        }, 5000);
+      }
+
+      function ensureAudio() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, durationMs, delayMs) {
+        if (!state.soundOn) return;
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          var start = ctx.currentTime + (delayMs || 0) / 1000;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + durationMs / 1000);
+        } catch (e) {}
+      }
+
+      function playUnlockBuzzer() {
+        playTone(1500, 90, 0);
+        playTone(2000, 90, 120);
+        playTone(2600, 180, 240);
+      }
+
+      function playFailBuzzer() {
+        playTone(420, 220, 0);
+        playTone(300, 320, 280);
+      }
+
+      function stopSiren() {
+        if (sirenInterval) { clearInterval(sirenInterval); sirenInterval = null; }
+        if (sirenTimeout) { clearTimeout(sirenTimeout); sirenTimeout = null; }
+        if (sirenCountdownInterval) { clearInterval(sirenCountdownInterval); sirenCountdownInterval = null; }
+        sirenRemainingMs = 0;
+        document.getElementById('siren-timer-badge').classList.add('hidden');
+      }
+
+      function startFiveSecondSiren() {
+        stopSiren();
+        sirenRemainingMs = 5000;
+        var elBadge = document.getElementById('siren-timer-badge');
+        elBadge.classList.remove('hidden');
+        elBadge.textContent = 'SIREN 5.0s';
+
+        var step = function () {
+          playTone(2600, 140, 0);
+          playTone(900, 140, 150);
+        };
+        step();
+        sirenInterval = setInterval(step, 300);
+
+        sirenCountdownInterval = setInterval(function () {
+          sirenRemainingMs = Math.max(0, sirenRemainingMs - 100);
+          elBadge.textContent = 'SIREN ' + (sirenRemainingMs / 1000).toFixed(1) + 's';
+        }, 100);
+
+        sirenTimeout = setTimeout(function () {
+          stopSiren();
+          if (state.fsm === 'TAMPER_ALARM' || state.fsm === 'ACCESS_DENIED') {
+            state.tamper = false;
+            state.fails = 0;
+            state.pin = [];
+            state.fsm = 'LOCKED';
+            if (state.ldrRaw < 10 || state.ldrRaw > 4085) {
+              state.ldrRaw = 1400;
+              state.ldrEma = 1400;
+              ldrSlider.value = '1400';
+            }
+            render();
+          }
+        }, 5000);
+      }
+
+      var elStateText = document.getElementById('hero-state-text');
+      var elStateDot = document.getElementById('hero-state-dot');
+      var elOledL1 = document.getElementById('oled-line-1');
+      var elOledL2 = document.getElementById('oled-line-2');
+      var elOledFooter = document.getElementById('oled-footer');
+      var elOledFails = document.getElementById('oled-fails');
+      var elVaultLed = document.getElementById('vault-led');
+      var elServoStatus = document.getElementById('servo-status-text');
+      var elLdrPill = document.getElementById('ldr-latch-pill');
+      var elVaultStage = document.getElementById('vault-stage');
+      var elSafeDoor = document.getElementById('safe-door');
+      var elBoltTop = document.getElementById('bolt-top');
+      var elBoltBottom = document.getElementById('bolt-bottom');
+
+      function render() {
+        elStateText.textContent = state.fsm;
+        elOledFails.textContent = state.fails + '/3';
+
+        elStateDot.className = 'inline-block w-2 h-2 rounded-full ' + (
+          state.fsm === 'UNLOCKED' ? 'bg-dark-primary' :
+          state.fsm === 'TAMPER_ALARM' || state.fsm === 'ACCESS_DENIED' ? 'bg-dark-error' :
+          state.fsm === 'ANALOG_REQ' ? 'bg-metal' : 'bg-paper'
+        );
+
+        var masked = [];
+        for (var i = 0; i < 4; i++) {
+          masked.push(i < state.pin.length ? '*' : '_');
+        }
+
+        if (state.fsm === 'LOCKED') {
+          elOledL1.textContent = 'LOCKED';
+          elOledL2.textContent = '[ _ _ _ _ ]';
+          elOledFooter.textContent = 'ENTER PIN';
+          state.servoAngle = 0;
+        } else if (state.fsm === 'KEY_ENTRY') {
+          elOledL1.textContent = 'PIN ENTRY';
+          elOledL2.textContent = '[ ' + masked.join(' ') + ' ]';
+          elOledFooter.textContent = '4 DIGITS';
+          state.servoAngle = 0;
+        } else if (state.fsm === 'ANALOG_REQ') {
+          elOledL1.textContent = 'LIGHT REQ';
+          elOledL2.textContent = 'LDR: ' + state.ldrEma;
+          elOledFooter.textContent = 'AUTH STEP 2';
+          state.servoAngle = 0;
+        } else if (state.fsm === 'UNLATCHING') {
+          elOledL1.textContent = 'UNLATCHING';
+          elOledL2.textContent = 'SERVO 90°';
+          elOledFooter.textContent = 'ROTATING...';
+          state.servoAngle = 90;
+        } else if (state.fsm === 'UNLOCKED') {
+          elOledL1.textContent = 'UNLOCKED';
+          elOledL2.textContent = 'OPEN 90°';
+          elOledFooter.textContent = 'DOOR OPEN';
+          state.servoAngle = 90;
+        } else if (state.fsm === 'ACCESS_DENIED') {
+          elOledL1.textContent = 'LOCKOUT';
+          elOledL2.textContent = '3 WRONG PINS';
+          elOledFooter.textContent = '5S SIREN';
+          state.servoAngle = 0;
+        } else if (state.fsm === 'TAMPER_ALARM') {
+          elOledL1.textContent = 'TAMPER!';
+          elOledL2.textContent = '5S SIREN';
+          elOledFooter.textContent = 'TAP RESET';
+          state.servoAngle = 0;
+        }
+
+        if (state.fsm === 'UNLATCHING') {
+          elBoltTop.style.transform = 'translateX(8px)';
+          elBoltBottom.style.transform = 'translateX(8px)';
+          elSafeDoor.classList.remove('is-open');
+        } else if (state.fsm === 'UNLOCKED') {
+          elBoltTop.style.transform = 'translateX(8px)';
+          elBoltBottom.style.transform = 'translateX(8px)';
+          elSafeDoor.classList.add('is-open');
+        } else {
+          elBoltTop.style.transform = 'translateX(0px)';
+          elBoltBottom.style.transform = 'translateX(0px)';
+          elSafeDoor.classList.remove('is-open');
+        }
+
+        elVaultLed.className = 'w-8 h-8 rounded-full border border-ink led-light ' + (
+          state.fsm === 'UNLOCKED' || state.fsm === 'UNLATCHING' ? 'led-light-green' :
+          state.fsm === 'ACCESS_DENIED' ? 'led-light-red-alarm' :
+          state.fsm === 'TAMPER_ALARM' ? 'led-light-red' :
+          state.failBlink ? 'led-light-red-blink' :
+          'led-light-idle'
+        );
+        elServoStatus.textContent = (
+          state.fsm === 'UNLOCKED' || state.fsm === 'UNLATCHING' ? 'OPEN' :
+          state.fsm === 'TAMPER_ALARM' ? 'TAMPER' :
+          state.fsm === 'ACCESS_DENIED' ? 'LOCKOUT' : 'LOCKED'
+        );
+
+        elLdrPill.textContent = (state.ldrPass ? 'PASS (' : 'WAIT (') + state.ldrEma + ')';
+        elLdrPill.className = 'px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums ' + (
+          state.ldrRaw < 10 || state.ldrRaw > 4085 ? 'bg-light-error text-light-on-error' :
+          state.ldrPass ? 'bg-dark-primary text-dark-on-primary' : 'bg-paper text-ink'
+        );
+      }
+
+      var servoRotateTimer = null;
+      var doorOpenTimer = null;
+      var failBlinkTimer = null;
+
+      function triggerFailLedBlink() {
+        if (failBlinkTimer) { clearTimeout(failBlinkTimer); failBlinkTimer = null; }
+        state.failBlink = false;
+        elVaultLed.classList.remove('led-light-red-blink');
+        void elVaultLed.offsetWidth;
+        state.failBlink = true;
+        failBlinkTimer = setTimeout(function () {
+          failBlinkTimer = null;
+          state.failBlink = false;
+          render();
+        }, 900);
+      }
+
+      function unlockVault() {
+        if (servoRotateTimer) { clearTimeout(servoRotateTimer); servoRotateTimer = null; }
+        if (doorOpenTimer) { clearTimeout(doorOpenTimer); doorOpenTimer = null; }
+        stopAutoRelockTimer();
+
+        state.fsm = 'UNLATCHING';
+        playUnlockBuzzer();
+        render();
+
+        servoRotateTimer = setTimeout(function () {
+          if (state.fsm !== 'UNLATCHING') return;
+          state.fsm = 'UNLOCKED';
+          render();
+
+          doorOpenTimer = setTimeout(function () {
+            if (state.fsm === 'UNLOCKED') {
+              startAutoRelockTimer();
+            }
+          }, 1800);
+        }, 550);
+      }
+
+      function triggerAlarmVisualAndSiren() {
+        elVaultStage.classList.remove('animate-vault-shake');
+        void elVaultStage.offsetWidth;
+        elVaultStage.classList.add('animate-vault-shake');
+        startFiveSecondSiren();
+      }
+
+      function triggerTamper() {
+        if (servoRotateTimer) { clearTimeout(servoRotateTimer); servoRotateTimer = null; }
+        if (doorOpenTimer) { clearTimeout(doorOpenTimer); doorOpenTimer = null; }
+        stopAutoRelockTimer();
+        state.tamper = true;
+        state.fsm = 'TAMPER_ALARM';
+        state.pin = [];
+        triggerAlarmVisualAndSiren();
+        render();
+      }
+
+      document.querySelectorAll('[data-pin-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ensureAudio();
+          if (state.fsm === 'TAMPER_ALARM' || state.fsm === 'ACCESS_DENIED') {
+            playFailBuzzer();
+            return;
+          }
+          if (state.fsm === 'UNLOCKED') {
+            stopAutoRelockTimer();
+            state.fsm = 'LOCKED';
+            state.pin = [];
+            playTone(2200, 35, 0);
+            render();
+            return;
+          }
+          playTone(2200, 35, 0);
+          state.fsm = 'KEY_ENTRY';
+          state.pin.push(btn.getAttribute('data-pin-btn'));
+          if (state.pin.length === 4) {
+            var ok = state.pin.every(function (d, idx) { return d === CORRECT_PIN[idx]; });
+            if (ok) {
+              state.fails = 0;
+              playTone(1800, 70, 60);
+              playTone(2400, 90, 160);
+              if (state.ldrPass) {
+                unlockVault();
+              } else {
+                state.fsm = 'ANALOG_REQ';
+              }
+            } else {
+              state.fails += 1;
+              state.pin = [];
+              if (state.fails >= 3) {
+                state.fsm = 'ACCESS_DENIED';
+                triggerAlarmVisualAndSiren();
+              } else {
+                playFailBuzzer();
+                triggerFailLedBlink();
+                state.fsm = 'LOCKED';
+              }
+            }
+          }
+          render();
+        });
+      });
+
+      var ldrSlider = document.getElementById('ldr-slider');
+      ldrSlider.addEventListener('input', function () {
+        ensureAudio();
+        state.ldrRaw = parseInt(ldrSlider.value, 10);
+        state.ldrEma = Math.round((3 * state.ldrEma + state.ldrRaw) / 4);
+
+        if (state.ldrRaw < 10 || state.ldrRaw > 4085) {
+          state.ldrPass = false;
+          triggerTamper();
+          return;
+        }
+        if (state.ldrEma > 2500) state.ldrPass = true;
+        else if (state.ldrEma < 2200) state.ldrPass = false;
+
+        if (state.fsm === 'ANALOG_REQ' && state.ldrPass) {
+          unlockVault();
+        }
+        render();
+      });
+
+      var lastX = null, lastY = null, lastZ = null, lastShakeTime = 0;
+      function handleDeviceMotion(e) {
+        var now = Date.now();
+        if ((now - lastShakeTime) < 1200) return;
+
+        var lin = e.acceleration;
+        if (lin && (lin.x !== null || lin.y !== null || lin.z !== null)) {
+          var mag = Math.sqrt((lin.x || 0) * (lin.x || 0) + (lin.y || 0) * (lin.y || 0) + (lin.z || 0) * (lin.z || 0));
+          if (mag > 9) {
+            lastShakeTime = now;
+            triggerTamper();
+            return;
+          }
+        }
+
+        var acc = e.accelerationIncludingGravity;
+        if (!acc || (acc.x === null && acc.y === null && acc.z === null)) return;
+        var x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+        if (lastX !== null) {
+          var delta = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
+          if (delta > 12) {
+            lastShakeTime = now;
+            triggerTamper();
+          }
+        }
+        lastX = x; lastY = y; lastZ = z;
+      }
+
+      function startMotion() {
+        window.addEventListener('devicemotion', handleDeviceMotion);
+        state.motionEnabled = true;
+        document.getElementById('motion-status-text').textContent = 'SHAKE PHONE ARMED';
+        ['click', 'touchend'].forEach(function (ev) {
+          document.removeEventListener(ev, enableMotionListener, true);
+        });
+      }
+
+      function enableMotionListener() {
+        if (state.motionEnabled) return;
+        var statusEl = document.getElementById('motion-status-text');
+        if (typeof DeviceMotionEvent === 'undefined') {
+          statusEl.textContent = 'NO MOTION SENSOR';
+          return;
+        }
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          // iOS 13+: must be called inside a click/touchend handler
+          DeviceMotionEvent.requestPermission().then(function (res) {
+            if (res === 'granted') startMotion();
+            else statusEl.textContent = 'MOTION DENIED - TAP TO RETRY';
+          }).catch(function () {
+            statusEl.textContent = 'TAP TO ARM PHONE SHAKE';
+          });
+        } else {
+          startMotion();
+        }
+      }
+
+      // Android / desktop: arm immediately. iOS: arm on the first tap anywhere.
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        startMotion();
+      } else {
+        ['click', 'touchend'].forEach(function (ev) {
+          document.addEventListener(ev, enableMotionListener, true);
+        });
+      }
+
+      document.addEventListener('pointerdown', function () { ensureAudio(); }, { once: true });
+
+      document.getElementById('arm-motion-btn').addEventListener('click', function () {
+        ensureAudio();
+        enableMotionListener();
+      });
+
+      document.getElementById('shake-sensor-btn').addEventListener('click', function () {
+        ensureAudio();
+        enableMotionListener();
+        triggerTamper();
+      });
+
+      function resetVault() {
+        stopSiren();
+        if (servoRotateTimer) { clearTimeout(servoRotateTimer); servoRotateTimer = null; }
+        if (doorOpenTimer) { clearTimeout(doorOpenTimer); doorOpenTimer = null; }
+        stopAutoRelockTimer();
+        state.tamper = false;
+        state.fails = 0;
+        state.pin = [];
+        state.fsm = 'LOCKED';
+        if (state.ldrRaw < 10 || state.ldrRaw > 4085) {
+          state.ldrRaw = 1400;
+          state.ldrEma = 1400;
+          ldrSlider.value = '1400';
+        }
+        playTone(2200, 35, 0);
+        render();
+      }
+
+      document.getElementById('reset-vault-btn').addEventListener('click', resetVault);
+      document.getElementById('relock-inside-btn').addEventListener('click', resetVault);
+
+      document.getElementById('audio-toggle-btn').addEventListener('click', function () {
+        ensureAudio();
+        state.soundOn = !state.soundOn;
+        document.getElementById('audio-icon').textContent = state.soundOn ? 'volume_up' : 'volume_off';
+        this.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+        if (!state.soundOn) stopSiren();
+        else playTone(2200, 35, 0);
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>
