@@ -535,7 +535,7 @@
         var lin = e.acceleration;
         if (lin && (lin.x !== null || lin.y !== null || lin.z !== null)) {
           var mag = Math.sqrt((lin.x || 0) * (lin.x || 0) + (lin.y || 0) * (lin.y || 0) + (lin.z || 0) * (lin.z || 0));
-          if (mag > 9) {
+          if (mag > 11) {
             lastShakeTime = now;
             triggerTamper();
             return;
@@ -547,7 +547,7 @@
         var x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
         if (lastX !== null) {
           var delta = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
-          if (delta > 12) {
+          if (delta > 15) {
             lastShakeTime = now;
             triggerTamper();
           }
