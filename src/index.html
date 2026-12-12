@@ -528,6 +528,9 @@
       });
 
       var lastX = null, lastY = null, lastZ = null, lastShakeTime = 0;
+      var HARD_MAG = 20, HARD_DELTA = 30;
+      var LIGHT_MAG = 5, LIGHT_DELTA = 8;
+      var firstShakeDone = false;
       function handleDeviceMotion(e) {
         var now = Date.now();
         if ((now - lastShakeTime) < 1200) return;
@@ -535,8 +538,9 @@
         var lin = e.acceleration;
         if (lin && (lin.x !== null || lin.y !== null || lin.z !== null)) {
           var mag = Math.sqrt((lin.x || 0) * (lin.x || 0) + (lin.y || 0) * (lin.y || 0) + (lin.z || 0) * (lin.z || 0));
-          if (mag > 11) {
-            lastShakeTime = now;
+          if (mag > (firstShakeDone ? LIGHT_MAG : HARD_MAG)) {
+        firstShakeDone = true;
+        lastShakeTime = now;
             triggerTamper();
             return;
           }
@@ -547,8 +551,9 @@
         var x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
         if (lastX !== null) {
           var delta = Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ);
-          if (delta > 15) {
-            lastShakeTime = now;
+          if (delta > (firstShakeDone ? LIGHT_DELTA : HARD_DELTA)) {
+        firstShakeDone = true;
+        lastShakeTime = now;
             triggerTamper();
           }
         }
